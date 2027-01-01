@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>December 13 at Brown</title>
+<meta name="claude:search" content="An interactive 3D documentary about the December 13, 2025 mass shooting at Brown University. You step through thirteen chapters, including a street map of the gunman's reported route shown with neutral markers, while a camera moves over a model of College Hill built from open map and lidar data, the Barus & Holley building, an empty lecture hall and the Van Wickle Gates, or switch to free exploring with a time-of-day slider. Snowy dusk scenes beside a dark brown text panel. No violence or people are shown. A scrollytelling visual story with sources.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#291a14;--up:#38251d;--ink:#fbf8f5;--soft:#d3c3b9;--line:#5a4338;--snow:#dbe6f0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2{font:600 clamp(30px,5vw,42px)/1.05 Newsreader,Georgia,serif;margin:0 0 12px;text-wrap:balance}
+h3{font:600 23px/1.15 Newsreader,Georgia,serif;margin:0 0 4px}
+p{margin:0 0 12px;max-width:62ch}a{color:var(--snow);text-underline-offset:3px}
+button{font:600 16px/1 "Public Sans",system-ui,sans-serif;color:inherit;border:0;min-height:44px;border-radius:6px;cursor:pointer;padding:0 18px}
+:focus-visible{outline:3px solid var(--snow);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:grid;grid-template:minmax(0,1fr) minmax(0,48%)/minmax(0,1fr)}
+#view{position:relative;overflow:hidden;background:linear-gradient(#31466b,#d99a74)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#c:active{cursor:grabbing}
+#fade{position:absolute;inset:0;background:#120c09;opacity:0;pointer-events:none;transition:opacity .45s}
+#load{position:absolute;inset:auto 16px 16px;font-size:15px;text-shadow:0 1px 6px #000a}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;font-weight:600;white-space:nowrap;color:#fff;background:#291a14d9;padding:3px 8px;border-radius:4px;opacity:0;transition:opacity .4s}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:16px;background:#fff}
+#when{position:absolute;left:12px;top:12px;margin:0;background:#291a14d9;padding:7px 11px;border-radius:6px;font-size:14px;line-height:1.35;max-width:calc(100% - 150px)}#when b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+#mode{position:absolute;right:12px;top:12px;background:#fbf8f5;color:#291a14;font-size:15px;padding:0 14px}
+#note{position:absolute;left:12px;bottom:12px;margin:0;font-size:13px;line-height:1.35;color:#fff;background:#291a14d9;padding:5px 9px;border-radius:4px;max-width:calc(100% - 24px)}#note:empty{display:none}
+#panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
+#bar{display:flex;gap:4px;padding:0 16px}#bar button{flex:1;min-height:30px;padding:0;background:none;border-radius:0;display:grid;align-items:center}#bar i{display:block;height:4px;border-radius:2px;background:var(--line)}#bar .on i{background:var(--ink)}#bar [aria-current] i{height:8px}
+#text{overflow-y:auto;padding:8px 20px 14px;overscroll-behavior:contain}#text:focus{outline:0}
+#nav{display:flex;gap:10px;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}#back{background:var(--up)}#next{flex:1;background:var(--ink);color:var(--bg)}#back:disabled{opacity:.4;cursor:default}
+ol.t{list-style:none;margin:0 0 12px;padding:0}ol.t li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}ol.t b{font-variant-numeric:tabular-nums}
+.lead{font-size:18px;line-height:1.5}.src{font-size:14px;color:var(--soft)}
+.who{padding:12px 0;border-top:1px solid var(--line)}.who p:last-child{margin:0}
+section[hidden]{display:none}ul{margin:0 0 12px;padding-left:20px}li{margin-bottom:5px}ol.t li{margin:0}
+.places{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.places button{background:var(--up)}.places [aria-pressed=true]{background:var(--snow);color:var(--bg)}
+label{display:block;font-weight:600;margin-bottom:6px}input[type=range]{width:100%;height:44px;accent-color:var(--snow);margin:0}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.ck input{width:22px;height:22px;accent-color:var(--snow)}
+#reg{position:absolute;inset:0;width:100%;height:100%;padding:72px 0 8px;background:#1b2a3a}#reg[hidden]{display:none}#reg .land path{fill:#4d3c33;stroke:#8d7668;stroke-width:.7}#reg text{font:600 11px "Public Sans",system-ui,sans-serif;fill:#fff}#reg .st text{fill:#c9b5a8;font-weight:400}#reg .ct text{font-size:13px}#reg .ct text,#reg .dt text{paint-order:stroke;stroke:#2c211b;stroke-width:3px}#reg .go path{fill:none;stroke-width:2.6;marker-end:none}#reg .pt circle{fill:#fff;stroke:#1d120d;stroke-width:1.5}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:15px}.key i{width:24px;height:5px;border-radius:3px}.key i+i,.key i:nth-of-type(2){margin-left:12px}
+.legs{margin:0 0 14px;border-bottom:1px solid var(--line)}.legs button{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;width:100%;text-align:left;background:none;border-radius:0;border-top:1px solid var(--line);padding:11px 8px;font-weight:400;line-height:1.45}.legs b{font-variant-numeric:tabular-nums}.legs [aria-pressed=true]{background:var(--up)}.legs .a b{color:#ffb45c}.legs .b b{color:#8fc7ff}.legs .all{display:block;font-weight:600}
+@media(min-width:860px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(370px,34vw,470px)}#text{padding:22px 30px}#bar{padding:12px 30px 0}#nav{padding:16px 30px 22px}#when{left:20px;top:20px}#mode{right:20px;top:20px}#note{left:20px;bottom:20px}}
+@media(max-width:859px){.places{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 12px;padding:3px 20px}.places button{flex:none}}
+@media(max-height:520px) and (min-width:600px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 46%}h1,h2{font-size:27px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="view">
+  <canvas id="c" tabindex="0" aria-label="3D model of the Brown University campus. Drag to look around, pinch or scroll to zoom, or use the arrow keys."></canvas>
+  <svg id="reg" viewBox="0 0 300 345" role="img" aria-label="Map of the trips between Boston, Providence, Brookline and Salem, New Hampshire" hidden>
+    <g class="land"><path d="M236.7 -12.6L246.0 -28.5L245.4 -33.3L254.7 -50.4L251.4 -54.5L258.7 -75.6L265.3 -80.9L274.6 -80.1L283.9 -85.2L281.9 -92.3L288.6 -95.5L293.9 -104.8L289.9 -119.2L290.4 -120.0L182.2 -120.0L180.9 -113.8L183.6 -111.7L178.2 -90.0L184.2 -78.6L211.5 -51.1L207.5 -42.1L207.5 -27.3L230.8 -9.9Z"/><path d="M311.9 431.5L339.1 444.4L361.0 445.2L367.7 441.8L368.4 435.4L357.7 412.8L349.7 427.8L337.8 431.5L318.5 432.6L309.9 427.4ZM217.5 429.8L229.4 419.7L250.0 417.7L277.3 418.0L278.0 399.9L271.3 408.5L261.3 402.7L256.7 387.7L249.4 384.5L231.4 397.3L218.8 416.7L206.8 416.7ZM-106.9 246.4L27.3 249.1L28.0 253.0L105.1 250.2L105.1 281.8L113.1 280.5L111.8 297.9L115.1 309.9L127.7 317.0L139.7 336.1L151.7 340.0L153.7 380.6L160.3 377.6L168.3 381.2L184.9 376.3L188.9 370.1L187.6 360.6L192.2 350.1L212.8 347.7L211.5 340.9L220.8 341.5L223.4 330.8L228.1 333.8L228.1 321.1L245.4 326.7L241.4 335.5L242.7 360.6L239.4 369.2L223.4 379.7L212.8 389.8L189.5 397.1L185.6 402.7L200.8 399.5L214.8 393.5L225.4 383.4L248.0 369.2L270.0 367.1L280.0 353.7L291.3 352.2L295.9 346.2L315.8 347.9L344.4 339.4L361.7 338.3L366.4 343.2L358.4 367.3L363.0 369.2L364.4 359.8L374.3 332.0L373.0 302.6L367.0 277.1L355.1 250.7L339.8 238.2L325.8 234.3L317.2 236.7L324.5 249.4L327.8 241.0L333.8 239.5L343.8 246.8L347.1 258.6L347.1 279.4L355.7 272.8L359.7 285.9L360.4 302.8L356.4 308.2L338.4 315.3L325.8 317.0L313.2 326.5L307.2 321.5L284.6 318.9L269.3 311.4L260.7 301.1L264.0 290.4L258.7 272.6L253.4 267.4L245.4 269.1L231.4 258.2L229.4 253.0L237.4 251.9L242.1 243.6L242.7 232.8L228.8 212.9L227.4 203.0L219.5 194.0L203.5 187.9L197.5 177.8L188.2 179.6L184.2 187.3L174.9 184.3L178.2 178.5L172.9 172.9L176.3 166.9L184.9 169.0L177.6 153.1L184.9 141.8L187.6 150.6L190.9 137.9L195.5 139.8L207.5 129.1L199.5 118.4L224.8 110.8L240.1 109.3L250.7 90.0L241.4 82.7L233.4 91.7L216.8 81.6L210.8 52.4L209.5 37.0L204.2 39.8L194.2 33.3L170.3 40.2L164.3 53.5L151.7 49.6L141.7 57.4L142.3 70.7L128.4 70.9L121.7 80.8L-120.0 72.4L-120.0 247.1Z"/><path d="M-114.9 437.9L-110.9 442.4L-93.0 435.4L-83.0 435.4L-81.0 439.6L-48.4 432.1L-44.4 424.2L-33.8 430.2L-25.2 425.0L-13.2 425.7L0.8 420.5L12.1 421.0L16.7 425.0L22.0 418.8L20.0 402.5L28.0 400.8L30.0 355.9L30.0 323.7L28.0 276.0L28.0 253.0L27.3 249.1L-106.9 246.4L-120.0 247.1L-120.0 437.9Z"/><path d="M-79.7 -115.1L-86.3 -86.1L-82.3 -73.2L-90.3 -59.5L-93.0 -29.8L-89.6 -15.9L-95.6 -8.8L-91.6 2.4L-97.0 12.0L-105.6 14.2L-106.3 26.4L-112.2 42.1L-104.3 64.0L-100.3 61.9L-94.3 73.3L121.7 80.8L128.4 70.9L142.3 70.7L141.7 57.4L151.7 49.6L164.3 53.5L170.3 40.2L194.2 33.3L204.2 39.8L209.5 37.0L210.8 27.5L230.8 -9.9L207.5 -27.3L207.5 -42.1L211.5 -51.1L184.2 -78.6L178.2 -90.0L183.6 -111.7L180.9 -113.8L182.2 -120.0L-81.8 -120.0Z"/><path d="M-9.9 441.8L4.1 432.6L-13.9 437.3L-15.9 441.1ZM-46.4 465.0L-38.5 455.8L-49.1 459.2Z"/><path d="M-94.3 73.3L-100.3 61.9L-104.3 64.0L-112.2 42.1L-106.3 26.4L-105.6 14.2L-97.0 12.0L-91.6 2.4L-95.6 -8.8L-89.6 -15.9L-93.0 -29.8L-90.3 -59.5L-82.3 -73.2L-86.3 -86.1L-79.7 -115.1L-81.8 -120.0L-120.0 -120.0L-120.0 72.4Z"/><path d="M128.4 346.0L123.1 360.6L112.4 381.0L113.1 392.8L119.7 391.3L121.1 383.8L132.4 384.2L131.0 350.1L137.7 354.8L136.4 368.6L140.4 390.5L153.7 380.6L151.7 340.0L139.7 336.1ZM115.8 350.9L119.1 349.4L111.8 338.3L108.4 339.8ZM109.1 384.2L109.1 366.0L106.5 361.7L103.1 373.9L105.8 378.9L101.8 389.8ZM62.6 465.0L73.8 465.0L73.2 450.8L69.9 447.8ZM17.4 428.5L42.6 422.0L60.6 414.7L78.5 410.9L86.5 412.2L91.8 396.5L98.5 386.8L98.5 371.4L93.2 360.0L101.1 357.6L100.5 341.5L92.5 333.1L107.1 336.8L103.8 309.1L109.1 317.7L121.7 329.3L119.1 336.8L123.1 345.8L132.4 337.0L134.4 327.3L127.7 317.0L115.1 309.9L111.8 297.9L113.1 280.5L105.1 281.8L105.1 250.2L28.0 253.0L28.0 276.0L30.0 323.7L30.0 355.9L28.0 400.8L20.0 402.5L22.0 418.8L16.7 425.0Z"/></g>
+    <g class="st"><text x="40" y="40">New Hampshire</text><text x="22" y="150">Massachusetts</text><text x="14" y="262">Connecticut</text><text x="112" y="327">Rhode Island</text></g>
+    <g class="go"><path d="M166 171Q156 245 110 292" stroke="#8fc7ff"/><path d="M98 291Q104 220 147 175" stroke="#ffb45c"/><path d="M150 162Q128 112 136 68" stroke="#ffb45c"/></g>
+    <g class="pt"><circle cx="165" cy="165" r="4.5"/><circle cx="153.5" cy="169.6" r="4.5"/><circle cx="102.2" cy="298.4" r="4.5"/><circle cx="138.7" cy="57.9" r="4.5"/></g>
+    <g class="ct"><text x="174" y="163">Boston</text><text x="174" y="177" style="font-size:11px;font-weight:400">Rents car, Dec. 1</text><text x="148" y="186" text-anchor="end">Brookline</text><text x="94" y="302" text-anchor="end">Providence</text><text x="147" y="55">Salem, N.H.</text></g>
+    <g class="dt"><text x="156" y="237">Drives south</text><text x="103" y="240" text-anchor="end">Dec. 13–14</text><text x="125" y="115" text-anchor="end">Dec. 15</text></g>
+  </svg>
+  <div id="fade"></div><p id="when"><span id="day">Saturday, December 13, 2025</span><b id="clock">4:02 p.m.</b></p>
+  <button id="mode" type="button" hidden>Explore</button><p id="note"></p><p id="load" role="status">Building the campus…</p>
+</div>
+<main id="panel">
+  <div id="bar" role="group" aria-label="Chapters"></div>
+  <div id="text" tabindex="-1">
+
+  <section><h1>December&nbsp;13 at&nbsp;Brown</h1>
+    <p class="lead">On a Saturday in exam season, a gunman opened fire on students in a Brown University lecture hall. Two were killed and nine were wounded.</p>
+    <p>This is a walk through the place, the night that followed and the year since. It covers a real mass shooting. No violence is shown, and no person is depicted.</p>
+    <p class="src">If this is hard for you to look at, it’s fine to stop here. In the US, you can call or text 988 at any hour.</p></section>
+
+  <section hidden><h2>A campus on a hill</h2>
+    <p>Brown sits on College Hill, above downtown Providence, Rhode Island. The term was nearly over, and students were spread across libraries and classrooms, preparing for finals.</p>
+    <p>In mid-December the sun sets there at about a quarter past four. By mid-afternoon the light was already low.</p></section>
+
+  <section hidden><h2>Barus &amp; Holley</h2>
+    <p>The seven-story Barus &amp; Holley building was dedicated in 1965. It is home to engineering and physics, and carries the names of physicist Carl Barus and engineer Alexander Lyman Holley.</p>
+    <p>Its tall slab is about 58 meters long and 30 meters high, clad in brick and precast concrete panels. Lower wings sit on either side.</p>
+    <p>The university counts 117 laboratories, 150 offices, 15 classrooms and three lecture halls in it. On its Brook Street side it joins the Engineering Research Center, which opened in 2017.</p>
+    <p class="src">Brown Facilities; Encyclopedia Brunoniana; Brown News; dimensions from open map and lidar data</p></section>
+
+  <section hidden><h2>Room 166</h2>
+    <p>Room 166 is a first-floor lecture hall with 186 seats. That afternoon it held an optional review session for ECON 0110, Principles of Economics, led by a 21-year-old teaching assistant.</p>
+    <p>The session was wrapping up as four o’clock came.</p>
+    <p class="src">The room here is an illustration. It has the reported number of seats, but the layout is invented and is not a floor plan.</p></section>
+
+  <section hidden><h2>Shortly after four</h2>
+    <p class="lead">A masked man came into the room and began shooting.</p>
+    <p>Ella Cook and MukhammadAziz Umurzokov were killed. Nine other students were wounded.</p>
+    <p>The gunman left on the Hope Street side of the building and was not found that night. The first 911 call was logged at 4:05 p.m.</p>
+    <p class="src">The Brown Daily Herald; Rhode Island Current</p></section>
+
+  <section hidden><h2>The first hours</h2>
+    <p>For people sheltering across campus, news came through alerts. Some of it was wrong.</p>
+    <ol class="t"><li><b>4:05 p.m.</b><span>Providence firefighters are dispatched.</span></li><li><b>4:22 p.m.</b><span>Brown’s first alert warns of an active shooter near Barus &amp; Holley.</span></li><li><b>4:50 p.m.</b><span>An alert says a suspect is in custody. Brown corrects it at 5:11.</span></li><li><b>5:27 p.m.</b><span>An alert reports shots near Governor Street. At 6:10 it is called unfounded.</span></li><li><b>6:33 p.m.</b><span>Brown tells its community that two people have died.</span></li><li><b>9:37 p.m.</b><span>Officials report a ninth person wounded, and say all the victims are Brown students.</span></li></ol>
+    <p class="src">The Brown Daily Herald</p></section>
+
+  <section hidden><h2>The long night</h2>
+    <p>More than 400 officers joined the response. Students waited behind barricaded doors until they were escorted out, and snow fell overnight.</p>
+    <ol class="t"><li><b>11:06 p.m.</b><span>Police set a perimeter around much of campus and begin escorting people out of buildings.</span></li><li><b>1:53 a.m.</b><span>Brown’s president writes that students are being evacuated on city buses.</span></li><li><b>5:42 a.m.</b><span>The shelter-in-place order ends, 13 hours and 20 minutes after the first alert.</span></li><li><b>8:23 a.m.</b><span>The provost calls off the remaining classes and exams as scheduled.</span></li></ol>
+    <p class="src">The Brown Daily Herald; Wikipedia, for the snow</p></section>
+
+  <section hidden><h2>Six days</h2>
+    <p>The search lasted until Thursday.</p>
+    <ol class="t"><li><b>Dec. 14</b><span>A man is detained, then released that night. The evidence pointed elsewhere.</span></li><li><b>Dec. 15</b><span>MIT physicist Nuno Loureiro is shot at his home in Brookline, Massachusetts. He dies the next morning.</span></li><li><b>Dec. 18</b><span>The gunman, a former Brown graduate student, is found dead by suicide in New Hampshire. Officials tie him to both attacks.</span></li><li><b>April 29, 2026</b><span>Federal investigators close the case. They describe a man driven by grievances built up over his life.</span></li></ol>
+    <p>False claims online had also named a student who had nothing to do with it.</p>
+    <p class="src">Brown Daily Herald; Rhode Island Current; Wikipedia. The gunman’s name is left out on purpose.</p></section>
+
+  <section hidden id="route"><h2>His route that day</h2>
+    <p>Investigators rebuilt his path from street cameras. Choose a sighting to see it on the map.</p>
+    <p class="key"><i style="background:#8fc7ff"></i>Before the shooting<i style="background:#ffb45c"></i>After</p>
+    <div class="legs" id="legs"></div>
+    <p>CBS also reports sightings on nearby streets around 3:15 p.m. Nothing published here accounts for him between then and about four o’clock.</p>
+    <h3>Read the evidence</h3>
+    <ul><li><a href="https://www.cbsnews.com/boston/news/claudio-neves-valente-brown-university-mit-shootings/">Detailed timeline of his movements</a>, CBS Boston</li><li><a href="https://www.fbi.gov/contact-us/field-offices/boston/news/fbi-and-us-attorneys-office-for-the-district-of-massachusetts-release-findings-on-brown-university-and-brookline-shootings">Findings of the investigation</a>, FBI Boston, April 2026</li></ul>
+    <p class="src">Solid lines join camera sightings along the streets between them, and the dashed line is a guess. Outlets differ by a few minutes on some times. His movements inside the building are left out on purpose. Sources: <a href="https://www.cbsnews.com/boston/news/claudio-neves-valente-brown-university-mit-shootings/">CBS Boston</a>, <a href="https://www.foxnews.com/us/brown-university-shooting-timeline-terror-that-left-2-dead-9-injured">Fox News</a>, <a href="https://crimetimelines.com/brown-university-shooting-timeline/">Crime Timelines</a>, drawing on FBI video and the police affidavit. The car’s details come from the <a href="https://www.providenceri.gov/wp-content/uploads/2026/02/12.13.25_Redacted_02-03-2026_Redacted.pdf">Providence Police report (PDF)</a> and CBS Boston. Its exact position along that stretch of Cooke Street is approximate.</p></section>
+
+  <section hidden id="region"><h2>Across three states</h2>
+    <ol class="t"><li><b>2022</b><span>He begins planning and rents a storage unit in Salem, New Hampshire, the FBI says.</span></li><li><b>Nov. 26</b><span>He begins a stay at a Boston hotel that lasts until Nov. 30.</span></li><li><b>Dec. 1</b><span>At 11:36 a.m. he rents a gray Nissan Sentra with Florida plates from Alamo, at 270 Atlantic Avenue in downtown Boston. He drives to Providence the same day.</span></li><li><b>Dec. 1–12</b><span>The car is seen near Brown on and off.</span></li><li><b>Dec. 13</b><span>The shooting at Brown. He is back in Massachusetts by the next day.</span></li><li><b>Dec. 15</b><span>Nuno Loureiro is shot in Brookline at about 8:30 p.m. Around an hour later, a camera records the gunman at the Salem storage facility.</span></li><li><b>Dec. 16</b><span>The day he died, by the autopsy’s estimate.</span></li><li><b>Dec. 18</b><span>Agents find his body in the unit at about 9 p.m. Tracing the rental car had given police his name.</span></li></ol>
+    <h3>Read the evidence</h3>
+    <ul><li><a href="https://www.cbsnews.com/boston/news/claudio-neves-valente-brown-university-mit-shootings/">Detailed timeline of his movements</a>, CBS Boston</li><li><a href="https://www.fbi.gov/contact-us/field-offices/boston/news/fbi-and-us-attorneys-office-for-the-district-of-massachusetts-release-findings-on-brown-university-and-brookline-shootings">Findings of the investigation</a>, FBI Boston, April 2026</li></ul>
+    <p class="src"><a href="https://www.fbi.gov/contact-us/field-offices/boston/news/fbi-and-us-attorneys-office-for-the-district-of-massachusetts-release-findings-on-brown-university-and-brookline-shootings">FBI Boston</a>; <a href="https://www.cbsnews.com/boston/news/claudio-neves-valente-brown-university-mit-shootings/">CBS Boston</a>; <a href="https://www.providenceri.gov/wp-content/uploads/2026/02/12.13.25_Redacted_02-03-2026_Redacted.pdf">Providence Police report (PDF)</a>. Officials first dated the storage rental to November 2025. The lines show order, not the roads he drove.</p></section>
+
+  <section hidden><h2>In memory</h2>
+    <div class="who"><h3>Ella Cook, 19</h3><p>A sophomore from Mountain Brook, Alabama, drawn to French, math, economics and the piano. She was vice president of the campus Republican club and volunteered at her church. Friends remember a quiet warmth, and someone who could talk across political lines.</p></div>
+    <div class="who"><h3>MukhammadAziz Umurzokov, 18</h3><p>A first-year student whose family came to Virginia from Uzbekistan. He meant to study biochemistry and become a neurosurgeon. Friends remember a brilliant, modest person with a dry sense of humor, who made others feel seen.</p></div>
+    <div class="who"><h3>Nuno Loureiro</h3><p>A physics professor who led MIT’s Plasma Science and Fusion Center, killed by the same man two days later.</p></div>
+    <p class="src">Brown Alumni Magazine; Rhode Island Current. People left flowers and photos at the Van Wickle Gates, shown here.</p></section>
+
+  <section hidden><h2>A year later</h2>
+    <ol class="t"><li><b>Feb. 7, 2026</b><span>Thousands gather for a campus-wide memorial service.</span></li><li><b>April 14</b><span>Brown names a committee to plan a permanent memorial.</span></li><li><b>August</b><span>Reviews for the city and the university credit much of the response but fault communication and coordination. Brown has added cameras, panic buttons and safety staff.</span></li><li><b>Dec. 13</b><span>Students lead an anniversary gathering. White carnations are laid, and bouquets line the sidewalk here again.</span></li><li><b>Summer 2027</b><span>Room 166 and nine nearby classrooms are due to reopen, fully redesigned.</span></li></ol>
+    <p>“As a community, we are forever changed,” President Christina Paxson said at the ceremony on December 14.</p>
+    <p class="src">Rhode Island Current; Brown News; Brown Daily Herald</p></section>
+
+  <section hidden><h2>Sources and limits</h2>
+    <p>The events come from published reporting, checked on January 1, 2027. The model is a reconstruction, not a survey.</p>
+    <ul><li><b>Measured:</b> terrain from federal lidar, about 2,000 building outlines, campus building heights, streets, campus paths, lawns and trees. The sun follows its real path for each hour.</li><li><b>Estimated:</b> facades, roofs and window patterns, drawn from written descriptions. Many house heights are typical values.</li><li><b>Traced:</b> the gunman’s route, from reported camera sightings. Lines between sightings are inferred.</li><li><b>Invented:</b> cars, emergency vehicle positions, the building entrance and its sign, and everything inside the lecture hall.</li></ul>
+    <h3>Map data</h3>
+    <ul>
+    <li>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL: buildings, streets, trees</li>
+    <li>USGS 3D Elevation Program: terrain</li>
+    <li>US Census Bureau: state outlines</li>
+    <li>Brown University’s public GIS layers: paths, lawns, building records</li>
+    <li><a href="https://github.com/noahfinkelstein/brown3d">brown3d</a>, a public GitHub project that collected these layers and the lidar heights</li>
+    <li><a href="https://www.architecturalrecord.com/articles/13736-brown-university-engineering-research-center-by-kierantimberlake">Architectural Record</a>: the engineering buildings’ exteriors</li></ul>
+    <h3>Reporting</h3>
+    <ul>
+    <li><a href="https://projects.browndailyherald.com/2025/12/16/timeline/">The 50 hours after the shooting</a>, Brown Daily Herald</li>
+    <li><a href="https://rhodeislandcurrent.com/2026/12/14/one-year-later-brown-university-remembers-mass-shooting-victims/">One year later</a>, Rhode Island Current</li>
+    <li><a href="https://www.cbsnews.com/boston/news/claudio-neves-valente-brown-university-mit-shootings/">Timeline of the gunman’s movements</a>, CBS Boston</li>
+    <li><a href="https://www.fbi.gov/contact-us/field-offices/boston/news/fbi-and-us-attorneys-office-for-the-district-of-massachusetts-release-findings-on-brown-university-and-brookline-shootings">Findings of the investigation</a>, FBI Boston</li>
+    <li><a href="https://www.brownalumnimagazine.com/articles/2026-04-02/in-memoriam">In Memoriam</a>, Brown Alumni Magazine</li>
+    <li><a href="https://www.brown.edu/news/2026-02-07/memorial-service-honoring-ella-cook-mukhammadaziz-umurzokov">Memorial service</a> and <a href="https://www.brown.edu/news/2026-04-14/memorial-committee">memorial committee</a>, Brown News</li>
+    <li><a href="https://www.browndailyherald.com/article/barus-and-holley-classrooms-to-reopen-in-summer-2027-20261027">Classrooms to reopen in summer 2027</a>, Brown Daily Herald</li>
+    <li><a href="https://www.brown.edu/facilities/node/2161">Barus &amp; Holley facts</a>, Brown Facilities</li>
+    <li><a href="https://en.wikipedia.org/wiki/2025_Brown_University_shooting">2025 Brown University shooting</a>, Wikipedia</li></ul>
+    <p class="src">An independent piece, not affiliated with Brown University.</p></section>
+
+  <section id="ex" hidden><h2>Explore the model</h2>
+    <p>Drag to look around. Pinch or scroll to zoom.</p>
+    <div class="places" id="places"></div>
+    <div id="sky"><label for="hr">Time of day: <span id="hrv"></span></label><input id="hr" type="range" min="14" max="32" step="0.1" value="16"><label class="ck" for="snow"><input id="snow" type="checkbox"> Snow on the ground</label></div></section>
+  </div>
+  <div id="nav"><button id="back" type="button">Back</button><button id="next" type="button">Begin</button></div>
+</main>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<script type="module">
+const $ = i => document.getElementById(i), d = x => x * Math.PI / 180, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// camera: x,z target; up = metres above ground; r distance; th compass side (0 south, 90 east); ph tilt; t = hour of day
+const SAT = 'Saturday, December 13, 2025', L = { bh: ['Barus & Holley', 3, 36, 12], sci: ['Sciences Library', -190, 62, -54], green: ['College Green', -440, 8, 30], gate: ['Van Wickle Gates', -554, 10, 28], down: ['Downtown Providence', -1130, 70, 20], erc: ['Engineering Research Center', -55, 22, 10], prince: ['Prince Laboratory', -57, 13, -33], hope: ['Hope Street', 43, 3, 42],
+  car: ['Rental car', 197.9, 3, 106], rHope: ['Hope St', 47, 2, 122], rCooke: ['Cooke St', 201, 2, 34], rGeo: ['George St', 300, 2, 83], rBen: ['Benevolent St', 112, 2, 163], rMan: ['Manning St', 162, 2, -18], rWat: ['Waterman St', 135, 2, -117], rGov: ['Governor St', 333, 2, -45], rPit: ['Pitman St', 392, 2, 32], step: ['', 0, 4, 0] };
+// Camera sightings on Dec. 13, as streets in world metres. Only published, outdoor positions.
+const B = '#8fc7ff', F = '#ffb45c', LOT = [30, -64], LEGS = [
+  ['10:35 a.m.', B, [[201, -16], [201, -16]], 'Walking, masked, at Manning and Cooke streets.'],
+  ['2:00 p.m.', B, [[135, -17.6], [200.7, -16.4], [201, 30]], 'East on Manning Street, then south onto Cooke.'],
+  ['2:04 p.m.', B, [[201, 83], [275, 83.4], [275, 86], [212, 86]], 'East on George Street toward Governor, then back three minutes later.'],
+  ['2:08 p.m.', B, [[201.1, 83.2], [199.2, 163.5], [172, 163.5]], 'South on Cooke and onto Benevolent Street. He pauses near the Aldrich House and turns around.'],
+  ['2:16 p.m.', B, [[199.2, 163.5], [201.1, 83.2], [140, 82.4]], 'North on Cooke, then a sharp turn west onto George. A suspicious bystander follows him. That man’s tip later helps break the case.'],
+  ['2:18 p.m.', B, [[140, 82.4], [45.7, 82.3], [46.6, 159.5], [60, 163.1], [192, 163.5]], 'South on Hope Street. By 2:20 he is running east along Benevolent.'],
+  ['2:51 p.m.', B, [[265, 83.4], [201.1, 83.2], [200.7, -16.4], [50.4, -19.3], [51.8, -52], LOT], 'George, Cooke and Manning streets again, then across Hope into a parking lot by Barus & Holley, by 2:56.'],
+  ['4:03 p.m.', F, [LOT, [51.9, -58]], 'After the shooting, he walks out through a campus lot to Hope Street.'],
+  ['4:06 p.m.', F, [[51.9, -58], [54.8, -117.9]], 'At the corner of Hope and Waterman streets.'],
+  ['4:08 p.m.', F, [[54.8, -117.9], [202.3, -115.9]], 'Walking along Waterman Street.'],
+  ['4:11 p.m.', F, [[202.3, -115.9], [333.2, -114.4], [333.4, -15.1], [333.6, 38.1], [420, 29.6]], 'The last sighting that day, on Pitman Street.', 1]
+];
+const S = [
+  { day: SAT, x: -30, z: 0, up: 14, r: 300, th: d(58), ph: .34, t: 16.03, lit: .5 },
+  { day: SAT, x: -235, z: 0, up: 0, r: 500, th: d(74), ph: .38, t: 15, tags: ['bh', 'sci', 'green', 'gate', 'down'] },
+  { day: SAT, x: -8, z: 6, up: 9, r: 165, th: d(50), ph: .36, t: 15.3, tags: ['bh', 'erc', 'prince'] },
+  { day: SAT, room: 1, x: 0, z: 1.5, up: 1.9, r: 13.4, th: d(14), ph: .3, t: 15.92, note: 'Illustration, not a floor plan' },
+  { day: SAT, x: 20, z: -8, up: 8, r: 62, th: d(104), ph: .12, t: 16.08, lit: .55, label: 'Shortly after 4 p.m.' },
+  { day: SAT, x: 12, z: -12, up: 6, r: 165, th: d(98), ph: .42, t: 17.1, lit: .6, em: 1, tags: ['bh', 'hope'] },
+  { day: 'Overnight, December 13 to 14', x: -120, z: -30, up: 8, r: 290, th: d(40), ph: .32, t: 25.9, lit: .55, snow: .85, fall: 1, em: .8, tags: ['bh', 'sci'] },
+  { day: 'December 14 to 18, 2025', x: -446, z: 34, up: 5, r: 72, th: d(157), ph: .3, t: 31.5, lit: .12, snow: 1, fall: .25, label: 'The days after' },
+  { day: SAT, x: 200, z: 18, up: 0, r: 545, th: 0, ph: 1.16, t: 14.3, lit: .2, trace: 1, label: 'Camera sightings', tags: ['bh', 'rHope', 'rCooke', 'rGeo', 'rBen', 'rMan', 'rWat', 'rGov', 'rPit', 'car', 'step'] },
+  { day: 'November to December 2025', x: -446, z: 34, up: 5, r: 72, th: d(157), ph: .3, t: 31.5, lit: .12, snow: 1, label: 'Movements by date' },
+  { day: 'December 2025', x: -553.6, z: 28.4, up: 2.5, r: 14.5, th: d(278), ph: .07, t: 16.75, lit: .5, snow: .8, fall: .55, gate: 1, label: 'Van Wickle Gates' },
+  { day: 'December 2026', x: 24.4, z: -15.5, up: 2.2, r: 15.5, th: d(122), ph: .1, t: 33.6, lit: .3, snow: .06, flowers: 1, label: 'One year on' },
+  { day: 'College Hill', x: -230, z: 0, up: 0, r: 600, th: d(205), ph: .5, t: 33, lit: .2, snow: .5, label: 'About the model', note: 'Built from open map data' }
+];
+const P = [['Campus', { x: -270, z: 0, up: 0, r: 480, th: d(40), ph: .5 }], ['Barus & Holley', { x: -5, z: 2, up: 9, r: 150, th: d(60), ph: .32 }], ['Lecture hall', { room: 1, x: 0, z: 6, up: 1.9, r: 9, th: d(10), ph: .3 }], ['College Green', { x: -442, z: 28, up: 6, r: 120, th: d(20), ph: .28 }], ['Van Wickle Gates', { x: -553.6, z: 28.4, up: 3, r: 24, th: d(280), ph: .1, gate: 1 }], ['Sciences Library', { x: -190, z: -54, up: 24, r: 130, th: d(20), ph: .2 }]];
+const secs = [...document.querySelectorAll('#text>section:not(#ex)')]; let n = 0, W = null, ex = false, pl = 1;
+$('legs').innerHTML = '<button type="button" class="all" id="lgall" aria-pressed="true">Show the whole route</button><button type="button" id="lgcar" class="c" aria-pressed="false"><b>The car</b><span>A rented gray Nissan Sentra with Florida plates. It was parked on Cooke Street, between the Historical Society’s gate and the corner of George Street.</span></button>' + LEGS.map((l, i) => `<button type="button" id="lg${i}" class="${l[1] === B ? 'b' : 'a'}" aria-pressed="false"><b>${l[0]}</b><span>${l[3].replace('&', '&amp;')}</span></button>`).join('');
+const routeAt = secs.findIndex(e => e.id === 'route'), CAR = { ...S[routeAt], x: 197.9, z: 106, up: 1, r: 15, th: d(152), ph: .3, tags: ['car'] }; let near = false;
+function leg(i) { // -1 whole route, 'car' close-up, else a sighting
+  for (const b of $('legs').children) b.setAttribute('aria-pressed', b.id === (i === -1 ? 'lgall' : 'lg' + i)); const car = i === 'car', q = typeof i === 'number' && i >= 0 ? LEGS[i] : null;
+  $('clock').textContent = car ? 'Parked rental car' : q ? q[0] : 'Camera sightings'; $('note').textContent = car ? 'Generic sedan, approximate spot' : ''; L.step = q ? [q[0], q[2].at(-1)[0], 4, q[2].at(-1)[1]] : ['', 0, 4, 0]; if (q) tags.step.textContent = q[0];
+  W?.pick(q ? i : -1); if (car !== near) { near = car; W?.go(car ? CAR : S[routeAt]); } }
+$('legs').onclick = e => { const b = e.target.closest('button'); if (b) { const k = b.id.slice(2); leg(k === 'all' ? -1 : k === 'car' ? k : +k); } };
+const clock = t => { const m = Math.round(t * 60) % 1440, h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`; };
+$('bar').innerHTML = secs.map((s, i) => `<button type="button" id="ch${i}" aria-label="Chapter ${i + 1}: ${s.querySelector('h1,h2').textContent.replace(/&/g, '&amp;')}"><i></i></button>`).join('');
+$('places').innerHTML = P.map((p, i) => `<button type="button" id="pl${i}">${p[0].replace('&', '&amp;')}</button>`).join('');
+const tags = Object.fromEntries(Object.entries(L).map(([k, v]) => { const e = document.createElement('span'); e.className = 'tag'; e.textContent = v[0]; $('view').insertBefore(e, $('fade')); return [k, e]; }));
+function show(i, focus) {
+  n = Math.max(0, Math.min(secs.length - 1, i)); const s = S[n]; secs.forEach((e, j) => e.hidden = ex || j !== n); $('ex').hidden = !ex;
+  [...$('bar').children].forEach((b, j) => { b.className = j <= n ? 'on' : ''; j === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+  $('back').disabled = !ex && n === 0; $('back').textContent = ex ? 'Back to the story' : 'Back'; $('next').hidden = ex; $('bar').style.visibility = ex ? 'hidden' : ''; $('next').textContent = n === 0 ? 'Begin' : n === secs.length - 1 ? 'Explore the model' : 'Next'; $('mode').hidden = ex || !W;
+  $('text').scrollTop = 0; if (focus) $('text').focus({ preventScroll: true });
+  $('reg').toggleAttribute('hidden', ex || secs[n].id !== 'region'); if (ex) return; $('day').textContent = s.day; $('clock').textContent = s.label || clock(s.t); $('note').textContent = s.note || ''; W?.setFree(false); W?.go(s); near = false; if (secs[n].id === 'route') leg(-1);
+}
+function place(i) { pl = i; const p = P[i][1], t = +$('hr').value; [...$('places').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i)); $('sky').hidden = !!p.room; $('day').textContent = P[i][0]; $('note').textContent = p.room ? 'Illustration, not a floor plan' : 'Built from open map data'; W?.go({ ...p, t, lit: .5, snow: $('snow').checked ? .9 : 0 }); hour(); }
+function hour() { const t = +$('hr').value; $('hrv').textContent = clock(t); $('clock').textContent = P[pl][1].room ? 'Exploring' : clock(t); W?.setTime(t, $('snow').checked ? .9 : 0); }
+function explore(on) { ex = on; show(n, true); if (on) { W?.setFree(true); $('hr').value = Math.min(32, Math.max(14, S[n].t)); place(S[n].room ? 2 : [0, 0, 1, 2, 1, 1, 5, 3, 1, 0, 4, 1, 0][n]); } }
+$('next').onclick = () => n === secs.length - 1 ? W && explore(true) : show(n + 1, true); $('back').onclick = () => ex ? explore(false) : show(n - 1, true); $('mode').onclick = () => explore(true);
+$('bar').onclick = e => { const b = e.target.closest('button'); if (b) show([...$('bar').children].indexOf(b), true); }; $('places').onclick = e => { const b = e.target.closest('button'); if (b) place([...$('places').children].indexOf(b)); };
+$('hr').oninput = hour; $('snow').onchange = hour;
+addEventListener('keydown', e => { if (e.target.matches('input')) return; const k = e.key; if (e.target === $('c') || ex) { const m = { ArrowLeft: [-.12, 0], ArrowRight: [.12, 0], ArrowUp: [0, .07], ArrowDown: [0, -.07], '+': [0, 0, .9], '=': [0, 0, .9], '-': [0, 0, 1.1] }[k]; if (m && W) { e.preventDefault(); W.nudge(...m); } } else if (k === 'ArrowRight' && n < secs.length - 1) show(n + 1, true); else if (k === 'ArrowLeft') show(n - 1, true); });
+show(0);
+try {
+  const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) throw 0; gl.getExtension('WEBGL_lose_context')?.loseContext();
+  try { await Promise.race([Promise.all([document.fonts.load('60px "Gochi Hand"'), document.fonts.load('600 50px "Public Sans"')]), new Promise(r => setTimeout(r, 2500))]); } catch { }
+  const { start } = await import('./world.js');
+  W = await start($('c'), { reduced: calm, legs: LEGS.map(l => ({ c: l[1], p: l[2], dash: l[4] })), onProgress: m => $('load').textContent = m + '…', onFrame(cur, w) {
+    const on = ex ? [] : S[n].tags || [], b = $('view').getBoundingClientRect(), used = [];
+    for (const k in L) { const e = tags[k]; if (!on.includes(k) || cur.room || !L[k][0]) { e.style.opacity = 0; continue; } const v = L[k], q = w.project([v[1], w.H(v[1], v[3]) + v[2], v[3]]), hw = e.offsetWidth / 2; let x = q[0], y = q[1] - 40; const ok = q[2] < 1 && x > 0 && x < b.width && y > 0 && y < b.height - 10; x = Math.max(hw + 6, Math.min(b.width - hw - 6, x)); y = Math.max(74, y); while (used.some(u => Math.abs(u[0] - x) < u[2] + hw + 4 && Math.abs(u[1] - y) < 28)) y += 29; if (ok) used.push([x, y, hw]); e.style.opacity = ok ? 1 : 0; e.style.transform = `translate(${x - hw}px,${y}px)`; }
+  } });
+  W.fade = set => { $('fade').style.opacity = 1; setTimeout(() => { set(); $('fade').style.opacity = 0; }, calm ? 0 : 460); };
+  window.__w = W; $('load').hidden = true; $('mode').hidden = ex; show(n);
+} catch (e) { console.error(e); $('load').textContent = 'The 3D view couldn’t start on this device. The full story is still here to read.'; }
+</script>
+</body>
+</html>
