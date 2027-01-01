@@ -1,5 +1,7 @@
 # December 13 at Brown
 
+**[Launch the app](https://shanem73.github.io/Browncampus/)**
+
 An interactive 3D documentary about the mass shooting at Brown University on December 13, 2025: the place, the night that followed, the investigation and the year since.
 
 No violence is shown and no person is depicted. The gunman is not named in the app, and the lecture hall interior is an illustration, not a floor plan.
